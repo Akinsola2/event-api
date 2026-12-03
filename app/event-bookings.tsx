@@ -304,7 +304,7 @@ export default function EventBookings({
                       className={`event-availability${isFull ? " full" : ""}`}
                     >
                       {isFull
-                        ? "Fully booked"
+                        ? "Event is full"
                         : `${remainingSeats} ${
                             remainingSeats === 1 ? "place" : "places"
                           } remaining`}
@@ -325,7 +325,7 @@ export default function EventBookings({
                     {pendingEventId === event.id
                       ? "Booking..."
                       : isFull
-                        ? "Fully booked"
+                        ? "Event is full"
                         : "Book a place"}
                   </button>
                   {message?.eventId === event.id ? (
@@ -379,7 +379,7 @@ export default function EventBookings({
               {selectedEvent.booking_count} of {selectedEvent.capacity} places
               booked
               {selectedEvent.booking_count >= selectedEvent.capacity
-                ? " — Fully booked"
+                ? " — Event is full"
                 : ""}
             </p>
             <h3 className="event-attendees-title">People who booked</h3>

@@ -47,3 +47,74 @@ JOIN books ON books.author_id = authors.id
 JOIN members ON members.name = 'Adaeze Bello'
 WHERE authors.name = 'Jane Austen'
   AND books.title = 'Pride and Prejudice';
+
+INSERT INTO events (title, description, starts_at, capacity)
+SELECT
+  seed.title,
+  seed.description,
+  CURRENT_DATE + seed.days_after + seed.event_time,
+  seed.capacity
+FROM (
+  VALUES
+    (
+      'New Reader Welcome & Library Tour',
+      'Meet the library team, explore the collection, and learn how to get started.',
+      7,
+      TIME '10:00',
+      15
+    ),
+    (
+      'Kids'' Story Hour',
+      'An afternoon of read-aloud stories and activities for young readers.',
+      9,
+      TIME '15:00',
+      16
+    ),
+    (
+      'Community Reading Circle',
+      'Share a favorite passage and discover a new book with fellow readers.',
+      14,
+      TIME '17:00',
+      12
+    ),
+    (
+      'Poetry Open Mic',
+      'Read an original poem or a favorite piece in a relaxed, welcoming setting.',
+      16,
+      TIME '18:30',
+      20
+    ),
+    (
+      'Writing Your First Short Story',
+      'A welcoming workshop with prompts and practical storytelling exercises.',
+      34,
+      TIME '18:00',
+      10
+    ),
+    (
+      'Book Discussion: Things Fall Apart',
+      'Join a guided conversation about Chinua Achebe''s classic novel.',
+      41,
+      TIME '17:30',
+      14
+    ),
+    (
+      'Digital Research Skills',
+      'Learn practical techniques for finding and evaluating reliable sources.',
+      44,
+      TIME '11:00',
+      12
+    ),
+    (
+      'Local History & Archives',
+      'Discover how to research local history using library archives and records.',
+      48,
+      TIME '14:00',
+      10
+    )
+) AS seed(title, description, days_after, event_time, capacity)
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM events existing
+  WHERE existing.title = seed.title
+);

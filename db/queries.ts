@@ -36,7 +36,24 @@ export type LibraryMember = {
   id: number;
   name: string;
   phone: string | null;
-  has_loan_history: boolean;
+  has_history: boolean;
+};
+
+export type LibraryEvent = {
+  id: number;
+  title: string;
+  description: string;
+  starts_at: Date;
+  capacity: number;
+  booking_count: number;
+};
+
+export type EventBooking = {
+  id: number;
+  event_id: number;
+  member_id: number;
+  member_name: string;
+  booked_at: Date;
 };
 
 export async function getBooks(): Promise<Book[]> {
@@ -128,12 +145,53 @@ export async function getMembers(): Promise<LibraryMember[]> {
       members.id,
       members.name,
       members.phone,
-      EXISTS (
-        SELECT 1
-        FROM loans
-        WHERE loans.member_id = members.id
-      ) AS has_loan_history
+      (
+        EXISTS (
+          SELECT 1
+          FROM loans
+          WHERE loans.member_id = members.id
+        )
+        OR EXISTS (
+          SELECT 1
+          FROM bookings
+          WHERE bookings.member_id = members.id
+        )
+      ) AS has_history
     FROM members
     ORDER BY members.name, members.id
+  `;
+}
+
+export async function getEvents(): Promise<LibraryEvent[]> {
+  return sql<LibraryEvent[]>`
+    SELECT
+      events.id,
+      events.title,
+      events.description,
+      events.starts_at,
+      events.capacity,
+      COUNT(bookings.id)::integer AS booking_count
+    FROM events
+    LEFT JOIN bookings ON bookings.event_id = events.id
+    WHERE events.starts_at >= CURRENT_TIMESTAMP
+    GROUP BY events.id
+    ORDER BY events.starts_at, events.id
+  `;
+}
+
+export async function getEventBookings(
+  eventId: number,
+): Promise<EventBooking[]> {
+  return sql<EventBooking[]>`
+    SELECT
+      bookings.id,
+      bookings.event_id,
+      bookings.member_id,
+      members.name AS member_name,
+      bookings.booked_at
+    FROM bookings
+    INNER JOIN members ON members.id = bookings.member_id
+    WHERE bookings.event_id = ${eventId}
+    ORDER BY bookings.booked_at, bookings.id
   `;
 }

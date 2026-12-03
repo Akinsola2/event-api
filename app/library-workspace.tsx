@@ -8,18 +8,20 @@ import LibrarySearchBox, { LibrarySearchProvider } from "@/app/library-search";
 import LoanLists from "@/app/loan-lists";
 import MemberDirectory from "@/app/member-directory";
 import MemberRegistration from "@/app/member-registration";
+import EventBookings from "@/app/event-bookings";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import type {
   AvailableBook,
   Book,
   CurrentLoan,
   DashboardStats as DashboardStatsData,
+  LibraryEvent,
   LibraryMember,
 } from "@/db/queries";
 import Icon from "@/app/ui-icon";
 import Link from "next/link";
 
-export type LibrarySection = "overview" | "loans" | "books" | "members";
+export type LibrarySection = "overview" | "loans" | "books" | "members" | "events";
 
 const navigationItems: {
   id: LibrarySection;
@@ -30,6 +32,7 @@ const navigationItems: {
   { id: "loans", href: "/loans", label: "Borrow & return" },
   { id: "books", href: "/books", label: "Books" },
   { id: "members", href: "/members", label: "Members" },
+  { id: "events", href: "/events", label: "Events" },
 ];
 
 function NavigationLinks({
@@ -127,6 +130,7 @@ export default function LibraryWorkspace({
   stats,
   loans,
   members,
+  events,
   section,
 }: {
   books: Book[];
@@ -134,6 +138,7 @@ export default function LibraryWorkspace({
   stats: DashboardStatsData;
   loans: CurrentLoan[];
   members: LibraryMember[];
+  events: LibraryEvent[];
   section: LibrarySection;
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -166,7 +171,9 @@ export default function LibraryWorkspace({
         ? "Borrow & return"
         : section === "books"
           ? "Book collection"
-          : "Library members";
+          : section === "members"
+            ? "Library members"
+            : "Events & bookings";
 
   const introCopy =
     section === "overview"
@@ -175,7 +182,9 @@ export default function LibraryWorkspace({
         ? "Record checkouts and keep track of borrowed and overdue books."
         : section === "books"
           ? "Browse, add, and manage the books in your collection."
-          : "Register members and manage your library community.";
+          : section === "members"
+            ? "Register members and manage your library community."
+            : "Discover upcoming library events and reserve a place.";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -344,6 +353,9 @@ export default function LibraryWorkspace({
                         <MemberRegistration />
                         <MemberDirectory members={members} />
                       </>
+                    ) : null}
+                    {section === "events" ? (
+                      <EventBookings events={events} members={members} />
                     ) : null}
                   </motion.div>
                 </AnimatePresence>

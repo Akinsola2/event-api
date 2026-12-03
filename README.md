@@ -18,6 +18,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Event bookings
+
+The Events section lets a registered member reserve a place at an upcoming event.
+For an existing database, apply `db/migrations/001_events.sql` before using the
+section or API. New databases can use the complete `db/schema.sql`; sample events
+are inserted by `db/seed.sql`.
+
+- `POST /bookings` accepts JSON `{ "eventId": 1, "memberId": 1 }` and creates a
+  booking. It returns `400` with `{ "error": "Event is full" }` once capacity
+  has been reached.
+- `GET /events/:id/bookings` returns the bookings for that event only.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

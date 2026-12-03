@@ -25,9 +25,9 @@ function MemberCard({ member }: { member: LibraryMember }) {
       <div className="member-card-info">
         <h3>{member.name}</h3>
         <p>{member.phone || "No phone number"}</p>
-        {member.has_loan_history ? (
+        {member.has_history ? (
           <p className="member-retention-note">
-            Kept for loan records
+            Kept for library records
           </p>
         ) : null}
       </div>
@@ -38,10 +38,10 @@ function MemberCard({ member }: { member: LibraryMember }) {
         <button
           aria-label={`Remove ${member.name} from the library`}
           className="delete-button member-delete-button"
-          disabled={member.has_loan_history}
+          disabled={member.has_history}
           title={
-            member.has_loan_history
-              ? "Members with loan history are kept to preserve library records."
+            member.has_history
+              ? "Members with library activity are kept to preserve records."
               : `Remove ${member.name} from the library`
           }
           type="submit"

@@ -181,12 +181,17 @@ export async function deleteMember(memberId: number) {
         FROM loans
         WHERE loans.member_id = members.id
       )
+      AND NOT EXISTS (
+        SELECT 1
+        FROM bookings
+        WHERE bookings.member_id = members.id
+      )
     RETURNING id
   `;
 
   if (removedMembers.length === 0) {
     throw new Error(
-      "This membership cannot be removed because the member has loan history.",
+      "This membership cannot be removed because the member has library activity history.",
     );
   }
 

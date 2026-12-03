@@ -5,6 +5,7 @@ import {
   getBooks,
   getCurrentLoans,
   getDashboardStats,
+  getEvents,
   getMembers,
 } from "@/db/queries";
 import LibraryWorkspace, {
@@ -40,12 +41,13 @@ function DashboardFallback() {
 
 async function DashboardData({ section }: { section: LibrarySection }) {
   await connection();
-  const [books, availableBooks, stats, loans, members] = await Promise.all([
+  const [books, availableBooks, stats, loans, members, events] = await Promise.all([
     getBooks(),
     getAvailableBooks(),
     getDashboardStats(),
     getCurrentLoans(),
     getMembers(),
+    getEvents(),
   ]);
 
   return (
@@ -55,6 +57,7 @@ async function DashboardData({ section }: { section: LibrarySection }) {
       stats={stats}
       loans={loans}
       members={members}
+      events={events}
       section={section}
     />
   );

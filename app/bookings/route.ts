@@ -29,12 +29,32 @@ function readBookingRequest(value: unknown): BookingRequest | null {
   return { eventId, memberId };
 }
 
+function readBookingId(value: unknown): number | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const { bookingId } = value;
+  if (
+    typeof bookingId !== "number" ||
+    !Number.isSafeInteger(bookingId) ||
+    bookingId < 1
+  ) {
+    return null;
+  }
+
+  return bookingId;
+}
+
 export async function POST(request: Request) {
   let payload: unknown;
   try {
     payload = await request.json();
   } catch {
-    return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
+    return Response.json(
+      { error: "Request body must be valid JSON." },
+      { status: 400 },
+    );
   }
 
   const bookingRequest = readBookingRequest(payload);
@@ -116,4 +136,36 @@ export async function POST(request: Request) {
   }
 
   return Response.json(result.booking, { status: 201 });
+}
+
+export async function DELETE(request: Request) {
+  let payload: unknown;
+  try {
+    payload = await request.json();
+  } catch {
+    return Response.json(
+      { error: "Request body must be valid JSON." },
+      { status: 400 },
+    );
+  }
+
+  const bookingId = readBookingId(payload);
+  if (bookingId === null) {
+    return Response.json(
+      { error: "A valid bookingId is required." },
+      { status: 400 },
+    );
+  }
+
+  const [booking] = await sql<{ id: number }[]>`
+    DELETE FROM bookings
+    WHERE id = ${bookingId}
+    RETURNING id
+  `;
+
+  if (!booking) {
+    return Response.json({ error: "Booking not found." }, { status: 404 });
+  }
+
+  return Response.json(booking);
 }

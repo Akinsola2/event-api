@@ -77,6 +77,10 @@ export default function EventBookings({
   const [attendees, setAttendees] = useState<EventAttendee[] | null>(null);
   const [isLoadingAttendees, setIsLoadingAttendees] = useState(false);
   const [attendeeError, setAttendeeError] = useState<string | null>(null);
+  const [attendeeNotice, setAttendeeNotice] = useState<string | null>(null);
+  const [pendingCancellationId, setPendingCancellationId] = useState<
+    number | null
+  >(null);
 
   const selectedEvent = events.find((event) => event.id === selectedEventId);
 
@@ -158,6 +162,7 @@ export default function EventBookings({
       setSelectedEventId(validEventId);
       setAttendees(null);
       setAttendeeError(null);
+      setAttendeeNotice(null);
       setIsLoadingAttendees(validEventId !== null);
     }
 
@@ -168,6 +173,7 @@ export default function EventBookings({
   function openEventDetails(eventId: number) {
     setAttendees(null);
     setAttendeeError(null);
+    setAttendeeNotice(null);
     setIsLoadingAttendees(true);
     window.history.pushState(null, "", `/events/${eventId}/bookings`);
     setSelectedEventId(eventId);
@@ -184,6 +190,7 @@ export default function EventBookings({
     }
     setAttendees(null);
     setAttendeeError(null);
+    setAttendeeNotice(null);
     setIsLoadingAttendees(false);
   }
 
@@ -225,6 +232,50 @@ export default function EventBookings({
       });
     } finally {
       setPendingEventId(null);
+    }
+  }
+
+  async function cancelBooking(attendee: EventAttendee) {
+    if (!selectedEvent) {
+      return;
+    }
+
+    if (
+      !window.confirm(
+        `Cancel ${attendee.memberName}'s booking for ${selectedEvent.title}?`,
+      )
+    ) {
+      return;
+    }
+
+    setPendingCancellationId(attendee.id);
+    setAttendeeError(null);
+    setAttendeeNotice(null);
+
+    try {
+      const response = await fetch("/bookings", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookingId: attendee.id }),
+      });
+      const result: unknown = await response.json();
+
+      if (!response.ok) {
+        setAttendeeError(
+          readApiError(result, "Unable to cancel this booking."),
+        );
+        return;
+      }
+
+      setAttendees((current) =>
+        current?.filter((booking) => booking.id !== attendee.id) ?? null,
+      );
+      setAttendeeNotice(`Booking for ${attendee.memberName} has been canceled.`);
+      router.refresh();
+    } catch {
+      setAttendeeError("Unable to reach the booking service. Please try again.");
+    } finally {
+      setPendingCancellationId(null);
     }
   }
 
@@ -383,6 +434,11 @@ export default function EventBookings({
                 : ""}
             </p>
             <h3 className="event-attendees-title">People who booked</h3>
+            {attendeeNotice ? (
+              <p aria-live="polite" className="form-message form-message-success">
+                {attendeeNotice}
+              </p>
+            ) : null}
             {isLoadingAttendees ? (
               <p aria-live="polite" className="empty-state">
                 Loading bookings...
@@ -395,10 +451,23 @@ export default function EventBookings({
               <ul className="event-attendee-list">
                 {attendees.map((attendee) => (
                   <li className="event-attendee" key={attendee.id}>
-                    <span>{attendee.memberName}</span>
-                    <time dateTime={attendee.bookedAt}>
-                      Booked {eventDate(attendee.bookedAt)}
-                    </time>
+                    <div className="event-attendee-info">
+                      <span>{attendee.memberName}</span>
+                      <time dateTime={attendee.bookedAt}>
+                        Booked {eventDate(attendee.bookedAt)}
+                      </time>
+                    </div>
+                    <button
+                      aria-label={`Cancel ${attendee.memberName}'s booking for ${selectedEvent.title}`}
+                      className="delete-button event-attendee-cancel-button"
+                      disabled={pendingCancellationId !== null}
+                      onClick={() => void cancelBooking(attendee)}
+                      type="button"
+                    >
+                      {pendingCancellationId === attendee.id
+                        ? "Canceling..."
+                        : "Cancel booking"}
+                    </button>
                   </li>
                 ))}
               </ul>

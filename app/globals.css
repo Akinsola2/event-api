@@ -1009,10 +1009,21 @@ body {
   font-size: 13px;
 }
 
+.event-attendee-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
 .event-attendee time {
   color: #687d95;
   font-size: 11px;
   text-align: right;
+}
+
+.event-attendee-cancel-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 @media (max-width: 900px) {
